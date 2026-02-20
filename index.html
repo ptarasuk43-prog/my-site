@@ -3,108 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Casino Online - Симулятсия</title>
+    <title>Win-Test Mobile</title>
     <style>
-        body { font-family: 'Arial', sans-serif; background: #1a1a1a; color: white; text-align: center; margin: 0; }
-        .container { padding: 20px; }
-        #auth-screen, #game-screen { display: none; }
-        .active { display: block !important; }
-        
-        /* Стили форма */
-        input { padding: 10px; margin: 10px; border-radius: 5px; border: none; width: 80%; max-width: 300px; }
-        button { padding: 10px 20px; background: #e67e22; border: none; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        button:hover { background: #d35400; }
+        /* Стилҳои умумӣ */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #0b151c; color: white; overflow-x: hidden; }
 
-        /* Стили бозӣ */
-        .balance-box { font-size: 24px; color: #2ecc71; margin: 20px 0; border: 2px solid #2ecc71; display: inline-block; padding: 10px 20px; border-radius: 10px; }
-        .slot-machine { display: flex; justify-content: center; gap: 10px; margin: 30px 0; }
-        .slot { width: 80px; height: 100px; background: white; color: black; font-size: 50px; line-height: 100px; border-radius: 10px; border: 4px solid #f1c40f; }
-        .log { margin-top: 20px; font-size: 14px; color: #bdc3c7; }
+        /* HEADER */
+        header {
+            background: #17212b;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #23313d;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { color: #3498db; font-weight: 900; font-size: 20px; letter-spacing: 1px; }
+        .logo span { color: #27ae60; }
+        
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .balance-card {
+            background: #1e2a36;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #2ecc71;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        #balance { color: #2ecc71; font-weight: bold; font-size: 16px; }
+
+        /* AUTH MODAL (Оинаи воридшавӣ) */
+        #auth-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0b151c; display: flex; justify-content: center; 
+            align-items: center; z-index: 2000; padding: 20px;
+        }
+        .auth-container {
+            background: #17212b; padding: 30px; border-radius: 15px;
+            width: 100%; max-width: 350px; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .auth-container h2 { margin-bottom: 20px; color: #27ae60; }
+        input {
+            width: 100%; padding: 14px; margin: 8px 0; border-radius: 8px;
+            border: 1px solid #23313d; background: #0b151c; color: white; outline: none;
+        }
+        .btn-login {
+            width: 100%; padding: 14px; background: #27ae60; border: none;
+            color: white; font-weight: bold; border-radius: 8px; cursor: pointer;
+            margin-top: 15px; transition: 0.3s;
+        }
+        .btn-login:active { transform: scale(0.98); }
+
+        /* BANNER SLIDER */
+        .banner-box {
+            margin: 15px; border-radius: 12px; height: 160px;
+            overflow: hidden; position: relative;
+        }
+        .slide {
+            width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; transition: 0.5s;
+            text-align: center; padding: 20px;
+        }
+        .slide h2 { font-size: 22px; margin-bottom: 5px; }
+        .slide p { font-size: 14px; opacity: 0.8; }
+        .bg-1 { background: linear-gradient(135deg, #1e3c72, #2a5298); }
+        .bg-2 { background: linear-gradient(135deg, #d4145a, #fbb03b); }
+        .bg-3 { background: linear-gradient(135deg, #00b09b, #96c93d); }
+
+        /* GAMES SECTION */
+        .section-title { padding: 0 15px; font-size: 18px; margin-bottom: 10px; color: #bdc3c7; }
+        .games-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 12px; padding: 15px;
+        }
+        .game-item {
+            background: #17212b; border-radius: 12px; height: 140px;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; border: 1px solid #23313d;
+            cursor: pointer; transition: 0.2s;
+        }
+        .game-item:active { background: #1e2a36; transform: scale(0.95); border-color: #27ae60; }
+        .game-icon { font-size: 45px; margin-bottom: 10px; }
+        .game-name { font-size: 14px; font-weight: bold; letter-spacing: 0.5px; }
+
+        /* NOTIFICATION */
+        #toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.8); padding: 10px 20px; border-radius: 30px;
+            font-size: 14px; display: none; z-index: 3000; border: 1px solid #27ae60;
+        }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <div id="auth-screen" class="active">
-            <h1>Хуш омадед ба Казино!</h1>
-            <p>Номи худро нависед ва 1000$ бонус гиред:</p>
-            <input type="text" id="username" placeholder="Номи шумо...">
-            <br>
-            <button onclick="login()">Даромадан ва гирифтани Бонус</button>
-        </div>
-
-        <div id="game-screen">
-            <h2 id="welcome-msg"></h2>
-            <div class="balance-box">Ҳисоб: <span id="balance">1000</span>$</div>
-            
-            <div class="slot-machine">
-                <div id="s1" class="slot">🎰</div>
-                <div id="s2" class="slot">🎰</div>
-                <div id="s3" class="slot">🎰</div>
-            </div>
-
-            <p>Нархи як бозӣ: 10$</p>
-            <button onclick="playSlots()" id="spin-btn">Чарх задан (SPIN)</button>
-            <div id="game-log" class="log"></div>
-            <br>
-            <button onclick="logout()" style="background: #c0392b;">Баромадан</button>
+    <div id="auth-screen">
+        <div class="auth-container">
+            <h2>WIN<span>TEST</span></h2>
+            <p style="font-size: 13px; margin-bottom: 20px; opacity: 0.7;">Барои гирифтани 1000$ ворид шавед</p>
+            <input type="email" id="userEmail" placeholder="Email ё Логин">
+            <input type="password" placeholder="Парол">
+            <button class="btn-login" onclick="handleAuth()">ВОРИД ШУДАН</button>
         </div>
     </div>
 
+    <header>
+        <div class="logo">WIN<span>TEST</span></div>
+        <div class="user-info">
+            <div class="balance-card">
+                <span>💰</span>
+                <span id="balance">1000</span>
+                <span style="color: #2ecc71;">$</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="banner-box">
+        <div id="slide-content" class="slide bg-1">
+            <h2 id="slide-title">БОНУС +500%</h2>
+            <p id="slide-desc">Барои аввалин пасандоз</p>
+        </div>
+    </div>
+
+    <h3 class="section-title">Бозиҳои машҳур</h3>
+
+    <div class="games-grid">
+        <div class="game-item" onclick="playGame('Aviator', '🚀')">
+            <div class="game-icon">🚀</div>
+            <div class="game-name">AVIATOR</div>
+        </div>
+        <div class="game-item" onclick="playGame('Mines', '💣')">
+            <div class="game-icon">💣</div>
+            <div class="game-name">MINES</div>
+        </div>
+        <div class="game-item" onclick="playGame('Slots', '🎰')">
+            <div class="game-icon">🎰</div>
+            <div class="game-name">SLOTS</div>
+        </div>
+        <div class="game-item" onclick="playGame('Dice', '🎲')">
+            <div class="game-icon">🎲</div>
+            <div class="game-name">DICE</div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
     <script>
         let balance = 1000;
-        const emojis = ['🍒', '🍋', '💎', '🔔', '7️⃣'];
+        const toast = document.getElementById('toast');
 
-        function login() {
-            const name = document.getElementById('username').value;
-            if (name.length < 2) {
-                alert("Лутфан номи худро дуруст нависед!");
-                return;
-            }
-            document.getElementById('welcome-msg').innerText = "Салом, " + name + "!";
-            document.getElementById('auth-screen').classList.remove('active');
-            document.getElementById('game-screen').classList.add('active');
-        }
-
-        function playSlots() {
-            if (balance < 10) {
-                alert("Маблағи шумо кам аст!");
-                return;
-            }
-
-            balance -= 10; // Нархи бозӣ
-            updateUI();
-
-            const s1 = emojis[Math.floor(Math.random() * emojis.length)];
-            const s2 = emojis[Math.floor(Math.random() * emojis.length)];
-            const s3 = emojis[Math.floor(Math.random() * emojis.length)];
-
-            document.getElementById('s1').innerText = s1;
-            document.getElementById('s2').innerText = s2;
-            document.getElementById('s3').innerText = s3;
-
-            if (s1 === s2 && s2 === s3) {
-                let win = 500;
-                if (s1 === '7️⃣') win = 1000;
-                balance += win;
-                document.getElementById('game-log').innerText = "ҶЕКПОТ! Шумо " + win + "$ буридед!";
-            } else if (s1 === s2 || s2 === s3 || s1 === s3) {
-                balance += 20;
-                document.getElementById('game-log').innerText = "Шумо 20$ буридед!";
+        // 1. Системаи воридшавӣ
+        function handleAuth() {
+            const email = document.getElementById('userEmail').value;
+            if (email.length > 3) {
+                document.getElementById('auth-screen').style.display = 'none';
+                showToast("Шумо 1000$ бонуси тестӣ гирифтед!");
             } else {
-                document.getElementById('game-log').innerText = "Кӯшиш кунед, дафъаи дигар мешавад!";
+                alert("Лутфан логинро нависед");
             }
-            updateUI();
         }
 
-        function updateUI() {
+        // 2. Слайдери банерҳо
+        const slides = [
+            { title: "БОНУС +500%", desc: "Барои аввалин пасандоз", class: "bg-1" },
+            { title: "ҶЕКПОТ РӮЗ", desc: "10,000$ бурд кунед", class: "bg-2" },
+            { title: "CASHBACK 30%", desc: "Ҳар рӯзи шанбе", class: "bg-3" }
+        ];
+        let currentSlide = 0;
+
+        function rotateBanners() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            const content = document.getElementById('slide-content');
+            content.className = "slide " + slides[currentSlide].class;
+            document.getElementById('slide-title').innerText = slides[currentSlide].title;
+            document.getElementById('slide-desc').innerText = slides[currentSlide].desc;
+        }
+        setInterval(rotateBanners, 4000);
+
+        // 3. Мантиқи бозиҳо (Симулятсия)
+        function playGame(name, icon) {
+            if (balance < 50) {
+                showToast("Маблағ кифоя нест!");
+                return;
+            }
+
+            // Рандом барои бурд ё бохт
+            let isWin = Math.random() > 0.5;
+            let amount = 50;
+
+            if (isWin) {
+                balance += amount;
+                showToast(icon + " Бурд! +50$ дар " + name);
+            } else {
+                balance -= amount;
+                showToast("😔 Бохт! -50$ дар " + name);
+            }
+
             document.getElementById('balance').innerText = balance;
         }
 
-        function logout() {
-            location.reload(); // Саҳифаро аз нав мекунад
+        // 4. Функсияи хабарнома
+        function showToast(msg) {
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
         }
     </script>
-
 </body>
 </html>
