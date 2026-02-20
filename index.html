@@ -3,42 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Сайти Ман</title>
+    <title>Casino Online - Симулятсия</title>
     <style>
-        body {
-            font-family: sans-serif;
-            background-color: #f4f4f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .card {
-            background: white;
-            padding: 2rem;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        h1 { color: #333; }
-        p { color: #666; }
-        .btn {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-        }
+        body { font-family: 'Arial', sans-serif; background: #1a1a1a; color: white; text-align: center; margin: 0; }
+        .container { padding: 20px; }
+        #auth-screen, #game-screen { display: none; }
+        .active { display: block !important; }
+        
+        /* Стили форма */
+        input { padding: 10px; margin: 10px; border-radius: 5px; border: none; width: 80%; max-width: 300px; }
+        button { padding: 10px 20px; background: #e67e22; border: none; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #d35400; }
+
+        /* Стили бозӣ */
+        .balance-box { font-size: 24px; color: #2ecc71; margin: 20px 0; border: 2px solid #2ecc71; display: inline-block; padding: 10px 20px; border-radius: 10px; }
+        .slot-machine { display: flex; justify-content: center; gap: 10px; margin: 30px 0; }
+        .slot { width: 80px; height: 100px; background: white; color: black; font-size: 50px; line-height: 100px; border-radius: 10px; border: 4px solid #f1c40f; }
+        .log { margin-top: 20px; font-size: 14px; color: #bdc3c7; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>Салом, хуш омадед!</h1>
-        <p>Ин сайти аввалини ман аст, ки бо ёрии GitHub Pages сохта шудааст.</p>
-        <a href="#" class="btn">Бештар омӯхтан</a>
+
+    <div class="container">
+        <div id="auth-screen" class="active">
+            <h1>Хуш омадед ба Казино!</h1>
+            <p>Номи худро нависед ва 1000$ бонус гиред:</p>
+            <input type="text" id="username" placeholder="Номи шумо...">
+            <br>
+            <button onclick="login()">Даромадан ва гирифтани Бонус</button>
+        </div>
+
+        <div id="game-screen">
+            <h2 id="welcome-msg"></h2>
+            <div class="balance-box">Ҳисоб: <span id="balance">1000</span>$</div>
+            
+            <div class="slot-machine">
+                <div id="s1" class="slot">🎰</div>
+                <div id="s2" class="slot">🎰</div>
+                <div id="s3" class="slot">🎰</div>
+            </div>
+
+            <p>Нархи як бозӣ: 10$</p>
+            <button onclick="playSlots()" id="spin-btn">Чарх задан (SPIN)</button>
+            <div id="game-log" class="log"></div>
+            <br>
+            <button onclick="logout()" style="background: #c0392b;">Баромадан</button>
+        </div>
     </div>
+
+    <script>
+        let balance = 1000;
+        const emojis = ['🍒', '🍋', '💎', '🔔', '7️⃣'];
+
+        function login() {
+            const name = document.getElementById('username').value;
+            if (name.length < 2) {
+                alert("Лутфан номи худро дуруст нависед!");
+                return;
+            }
+            document.getElementById('welcome-msg').innerText = "Салом, " + name + "!";
+            document.getElementById('auth-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+        }
+
+        function playSlots() {
+            if (balance < 10) {
+                alert("Маблағи шумо кам аст!");
+                return;
+            }
+
+            balance -= 10; // Нархи бозӣ
+            updateUI();
+
+            const s1 = emojis[Math.floor(Math.random() * emojis.length)];
+            const s2 = emojis[Math.floor(Math.random() * emojis.length)];
+            const s3 = emojis[Math.floor(Math.random() * emojis.length)];
+
+            document.getElementById('s1').innerText = s1;
+            document.getElementById('s2').innerText = s2;
+            document.getElementById('s3').innerText = s3;
+
+            if (s1 === s2 && s2 === s3) {
+                let win = 500;
+                if (s1 === '7️⃣') win = 1000;
+                balance += win;
+                document.getElementById('game-log').innerText = "ҶЕКПОТ! Шумо " + win + "$ буридед!";
+            } else if (s1 === s2 || s2 === s3 || s1 === s3) {
+                balance += 20;
+                document.getElementById('game-log').innerText = "Шумо 20$ буридед!";
+            } else {
+                document.getElementById('game-log').innerText = "Кӯшиш кунед, дафъаи дигар мешавад!";
+            }
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('balance').innerText = balance;
+        }
+
+        function logout() {
+            location.reload(); // Саҳифаро аз нав мекунад
+        }
+    </script>
+
 </body>
 </html>
